@@ -2379,7 +2379,7 @@ GameObject:
   - component: {fileID: 95522770}
   m_Layer: 10
   m_Name: Cube
-  m_TagString: Untagged
+  m_TagString: Interactable Item
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -17956,7 +17956,7 @@ GameObject:
   - component: {fileID: 247028805}
   m_Layer: 10
   m_Name: Cube (4)
-  m_TagString: Untagged
+  m_TagString: Interactable Item
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -18481,7 +18481,7 @@ GameObject:
   - component: {fileID: 275182459}
   m_Layer: 10
   m_Name: Cube (1)
-  m_TagString: Untagged
+  m_TagString: Interactable Item
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -26926,9 +26926,10 @@ GameObject:
   - component: {fileID: 668769751}
   - component: {fileID: 668769750}
   - component: {fileID: 668769749}
-  m_Layer: 0
+  - component: {fileID: 668769752}
+  m_Layer: 10
   m_Name: Shelf Slot
-  m_TagString: Untagged
+  m_TagString: Interactable Item
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -26943,7 +26944,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -1.53, y: 3.53, z: -53.69}
-  m_LocalScale: {x: 7, y: 7, z: 7}
+  m_LocalScale: {x: 9.9498, y: 7, z: 11.4932995}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 456471829}
@@ -27026,6 +27027,20 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 668769747}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &668769752
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 668769747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3fdb9e824d0f4c443b5974d092ef314d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShelfSlot
+  currentlyOccupied: 0
+  Item: {fileID: 0}
 --- !u!1 &672333256
 GameObject:
   m_ObjectHideFlags: 0
@@ -27702,7 +27717,7 @@ GameObject:
   - component: {fileID: 700651501}
   m_Layer: 10
   m_Name: Cube (7)
-  m_TagString: Untagged
+  m_TagString: Interactable Item
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -36315,7 +36330,7 @@ GameObject:
   - component: {fileID: 1064444683}
   m_Layer: 10
   m_Name: Cube (6)
-  m_TagString: Untagged
+  m_TagString: Interactable Item
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -37051,7 +37066,7 @@ GameObject:
   - component: {fileID: 1112210618}
   m_Layer: 10
   m_Name: Cube (3)
-  m_TagString: Untagged
+  m_TagString: Interactable Item
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -52883,7 +52898,7 @@ GameObject:
   - component: {fileID: 1910202114}
   m_Layer: 10
   m_Name: Cube (5)
-  m_TagString: Untagged
+  m_TagString: Interactable Item
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -55390,7 +55405,7 @@ GameObject:
   - component: {fileID: 2003226607}
   m_Layer: 10
   m_Name: Cube (2)
-  m_TagString: Untagged
+  m_TagString: Interactable Item
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0

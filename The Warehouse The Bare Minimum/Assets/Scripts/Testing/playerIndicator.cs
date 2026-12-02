@@ -12,7 +12,7 @@ public class playerIndicator : MonoBehaviour
     void Start()
     {
         playerCount = GameObject.FindGameObjectsWithTag("player").Length;
-        Debug.Log(playerCount);
+        //Debug.Log(playerCount);
         for (int i = 0; i < playerCount;i++)
         {
             playerIcons[i].SetActive(true);

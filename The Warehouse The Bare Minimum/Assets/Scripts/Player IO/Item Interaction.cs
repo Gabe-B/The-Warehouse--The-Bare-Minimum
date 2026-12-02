@@ -7,6 +7,7 @@ public class ItemInteraction : MonoBehaviour
 {
     public PlayerInput pi;
 
+    public PlayerInteractionZone piz;
     public LayerMask mask;
     public float interactCheckDistance = 10.0f;
 
@@ -38,40 +39,67 @@ public class ItemInteraction : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if(currentCarryAmount == maxCarryAmount)
-		{
-            isAtMaxCarryCapacity = true;
-            currentCarryAmount = maxCarryAmount;
-            Debug.Log("At max carry capacity");
-		}
+        //bool isLookingAtInteractable;// = Physics.BoxCast(InteractCheckPosition.position, new Vector3(6, 10, 2), InteractCheckPosition.forward, out hit, Quaternion.identity, interactCheckDistance, mask);
 
-        bool isLookingAtInteractable = Physics.BoxCast(InteractCheckPosition.position, new Vector3(6, 10, 2), InteractCheckPosition.forward, out hit, Quaternion.identity, interactCheckDistance, mask);
+        bool isLookingAtInteractable = piz.collidee ? true : false;
 
         if (isLookingAtInteractable)
 		{
-            /*if (hit.collider.gameObject.GetComponent<ShelfSlot>())
+            if (piz.collidee.GetComponent<ShelfSlot>()/*hit.collider.gameObject.GetComponent<ShelfSlot>()*/)
             {
-                s_targetShelfSlot = hit.collider.gameObject.GetComponent<ShelfSlot>();
-                hit.collider.gameObject.GetComponent<Renderer>().material.color = Color.yellow;
+                s_targetShelfSlot = piz.collidee.GetComponent<ShelfSlot>();
+                s_targetShelfSlot.GetComponent<Renderer>().material.color = Color.yellow;
 
-                if (pi.actions.FindAction("Interact").WasPressedThisFrame() && !isAtMaxCarryCapacity)
+                if (pi.actions.FindAction("Interact").WasPressedThisFrame() && !isAtMaxCarryCapacity && s_targetShelfSlot.currentlyOccupied)
                 {
-                    HeldItems.Add(s_targetShelfSlot.TryPickupItemFromShelf(s_targetShelfSlot.Item));
+                    HeldItems.Add(TryPickupItem(s_targetShelfSlot.TryPickupItemFromShelf(s_targetShelfSlot.Item)));
+
                     currentCarryAmount++;
+
+                    if (currentCarryAmount == maxCarryAmount)
+                    {
+                        isAtMaxCarryCapacity = true;
+                        currentCarryAmount = maxCarryAmount;
+                        Debug.Log("At max carry capacity");
+                    }
+
+                    piz.collidee = null;
                 }
-                else if (pi.actions.FindAction("Interact").WasPressedThisFrame() && isAtMaxCarryCapacity)
+                else if (pi.actions.FindAction("Interact").WasPressedThisFrame() && !s_targetShelfSlot.currentlyOccupied)
                 {
-                    s_targetShelfSlot.TryPlaceItemOntoShelf(HeldItems[HeldItems.Count - 1]); //Always placing the top most item in the list
+                    CarryableItem i = HeldItems[HeldItems.Count - 1];
+
+                    HeldItems.Remove(i);
+
+                    i.gameObject.GetComponent<Rigidbody>().useGravity = true;
+                    i.gameObject.GetComponent<Rigidbody>().constraints = RigidbodyConstraints.None;
+                    i.gameObject.GetComponent<BoxCollider>().enabled = true;
+                    i.transform.parent = null;
+
+                    s_targetShelfSlot.TryPlaceItemOntoShelf(i); //Always placing the top most item in the list
+
+                    currentCarryAmount--;
+
+                    if (currentCarryAmount < maxCarryAmount)
+                    {
+                        isAtMaxCarryCapacity = false;
+                        Debug.Log("Yeah, I can lift more");
+                    }
+
+                    piz.collidee = null;
                 }
             }
-            else*/ if (hit.collider.gameObject.GetComponent<CarryableItem>())
+            else if (piz.collidee.GetComponent<CarryableItem>())
             {
-                c_targetCarryableItem = hit.collider.gameObject.GetComponent<CarryableItem>();
-                hit.collider.gameObject.GetComponent<Renderer>().material.color = Color.yellow;
+                c_targetCarryableItem = piz.collidee.GetComponent<CarryableItem>();
+                c_targetCarryableItem.GetComponent<Renderer>().material.color = Color.yellow;
 
                 if (pi.actions.FindAction("Interact").WasPressedThisFrame() && !isAtMaxCarryCapacity)
                 {
+                    c_targetCarryableItem.GetComponent<Renderer>().material.color = Color.white;
                     HeldItems.Add(TryPickupItem(c_targetCarryableItem));
+
+                    piz.collidee = null;
                 }
             }
         }
@@ -97,13 +125,14 @@ public class ItemInteraction : MonoBehaviour
         else if (b_hasStartedThrow)
 		{
             t_throwHeldDuration += Time.deltaTime;
-            Debug.Log(t_throwHeldDuration);
+            //Debug.Log(t_throwHeldDuration);
         }
         
         if(!isLookingAtInteractable)
 		{
             c_targetCarryableItem.gameObject.GetComponent<Renderer>().material.color = Color.white;
             s_targetShelfSlot.gameObject.GetComponent<Renderer>().material.color = Color.white;
+            piz.collidee.GetComponent<Renderer>().material.color = Color.white;
             c_targetCarryableItem = null;
             s_targetShelfSlot = null;
         }
@@ -124,20 +153,26 @@ public class ItemInteraction : MonoBehaviour
 
 			for(int i = 0; i < HeldItems.Count; i++)
 			{
-                tempYAdd += HeldItems[i].transform.localScale.y;
+                tempYAdd += HeldItems[i].transform.localScale.y * 2;
 			}
 
 			item.transform.position = new Vector3(ItemHeldPosition.position.x, ItemHeldPosition.position.y + tempYAdd, ItemHeldPosition.position.z);
 		}
 
 		currentCarryAmount++;
-		return item;
+
+        if (currentCarryAmount == maxCarryAmount)
+        {
+            isAtMaxCarryCapacity = true;
+            currentCarryAmount = maxCarryAmount;
+            Debug.Log("At max carry capacity");
+        }
+
+        return item;
 	}
 
     public void TryThrowItem (float throwStrength)
 	{
-        currentCarryAmount--;
-
         CarryableItem i = HeldItems[HeldItems.Count - 1];
 
         HeldItems.Remove(i);
@@ -149,5 +184,13 @@ public class ItemInteraction : MonoBehaviour
         i.transform.parent = null;
 
         i.gameObject.GetComponent<Rigidbody>().AddForce(pi.GetComponent<NewPlayerControls>().playerModel.transform.forward * throwStrength, ForceMode.Impulse);
+
+        currentCarryAmount--;
+
+        if(currentCarryAmount < maxCarryAmount)
+		{
+            isAtMaxCarryCapacity = false;
+            Debug.Log("Yeah, I can lift more");
+        }
     }
 }
